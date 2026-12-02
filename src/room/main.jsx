@@ -13,35 +13,69 @@ function Room(){
  const activeStation=stations.find(s=>s.id===active);
  function open(id,index){
   if(!activeRef.current)lastFocus.current=document.activeElement;
-  activeRef.current=id;setActive(id);setPhase('entering');setHelp(false);setReading(true);setBusy(Boolean(scene.current)&&!error);
+  activeRef.current=id;
+  setActive(id);
+  setPhase(error?'focused':'entering');
+  setHelp(false);
+  setReading(true);
+  setBusy(!error);
   if(Number.isInteger(index))setBookIndex(index);
-  scene.current?.select(id,Number.isInteger(index)?index:bookIndex);
+  if(!error)scene.current?.select(id,Number.isInteger(index)?index:bookIndex);
  }
  function close(){if(!activeRef.current)return;activeRef.current=null;setReading(false);if(scene.current&&!error){setPhase('leaving');setBusy(true);scene.current.reset()}else{setActive(null);setPhase('overview');setBusy(false);if(lastFocus.current?.isConnected)lastFocus.current.focus()}}
  useEffect(()=>{
   let cancel=false;
+  function showReadingFallback(message){
+   if(cancel)return;
+   setError(message);
+   setBusy(false);
+   setPhase(activeRef.current?'focused':'overview');
+   if(!activeRef.current)setActive(null);
+  }
+  function cameraArrived(id){
+   if(cancel||id!==activeRef.current)return;
+   setBusy(false);
+   setPhase(id?'focused':'overview');
+   if(id)return;
+   setActive(null);
+   requestAnimationFrame(()=>{
+    if(!cancel&&!activeRef.current&&lastFocus.current?.isConnected)lastFocus.current.focus({preventScroll:true});
+   });
+  }
   import('./scene.js').then(({createRoom})=>{if(cancel)return;try{
-   scene.current=createRoom(stage.current,{onOpen:open,onReady:elements=>{setSurfaces(elements);setReady(true)},onBookChanged:setBookIndex,onFocused:id=>{setBusy(false);setPhase(id?'focused':'overview');if(!id){setActive(null);if(lastFocus.current?.isConnected)lastFocus.current.focus({preventScroll:true})}if(id===activeRef.current){const surface=surfaces[id]||stage.current?.querySelector('.surface-'+id);const first=surface?.querySelector('[aria-pressed="true"]')||surface?.querySelector('button:not(:disabled), a');if(!surface?.inert)first?.focus({preventScroll:true})}},onError:message=>{setError(message);setBusy(false)}});
+   scene.current=createRoom(stage.current,{
+    onOpen:open,onReady:elements=>{setSurfaces(elements);setReady(true)},
+    onBookChanged:setBookIndex,onFocused:cameraArrived,onError:showReadingFallback,
+   });
    scene.current.pause(paused);scene.current.motion(motion);if(activeRef.current){setBusy(true);scene.current.select(activeRef.current,0)}
-  }catch(e){console.error(e);setError('Tu navegador no ha podido abrir la vista 3D. Puedes usar la vista de lectura.')}}).catch(()=>setError('No se ha podido cargar la escena. Puedes explorar los contenidos desde el menú.'));
+  }catch(e){console.error(e);showReadingFallback('Tu navegador no ha podido abrir la vista 3D. Puedes usar la vista de lectura.')}}).catch(()=>showReadingFallback('No se ha podido cargar la escena. Puedes explorar los contenidos desde el menú.'));
   return()=>{cancel=true;scene.current?.dispose()};
  },[]);
  useEffect(()=>{
+  function onEscape(event){
+   if(event.key!=='Escape'||!activeRef.current)return;
+   event.preventDefault();
+   close();
+  }
+  window.addEventListener('keydown',onEscape);
+  return()=>window.removeEventListener('keydown',onEscape);
+ },[close]);
+ useEffect(()=>{
   for(const [id,el] of Object.entries(surfaces))el.inert=reading||Boolean(error)||id!==active||busy;
  },[reading,error,active,busy,surfaces]);
+ const readMode=Boolean(active&&phase==='focused'&&(reading||error||!surfaces[active]));
  useEffect(()=>{
-  if(active&&(reading||error||!surfaces[active])&&!readingPanel.current?.contains(document.activeElement))readingPanel.current?.focus({preventScroll:true});
+  if(readMode&&!readingPanel.current?.contains(document.activeElement))readingPanel.current?.focus({preventScroll:true});
   if(active&&!reading&&!busy&&!error&&surfaces[active]){
    const surface=surfaces[active];
    (surface.querySelector('[aria-pressed="true"]')||surface.querySelector('button:not(:disabled), a'))?.focus({preventScroll:true});
   }
- },[active,reading,busy,error,surfaces]);
+ },[active,reading,busy,error,surfaces,readMode]);
  function pause(){setPaused(v=>{scene.current?.pause(!v);return !v})}
  function selectBook(index){if(!error&&scene.current&&!reading){setBusy(true);scene.current.education(index)}else{setBookIndex(index);scene.current?.education(index)}}
  function toggleMotion(){setMotion(v=>{scene.current?.motion(!v);return !v})}
  const experience=id=><Experience id={id} bookIndex={bookIndex} onBook={selectBook} onTurn={()=>scene.current?.turnPage()}/>;
- const readMode=Boolean(active&&(reading||error||!surfaces[active]));
- return <div data-motion={motion?'full':'reduced'} data-view={phase} onKeyDown={event=>{if(event.key==='Escape'&&activeRef.current){event.preventDefault();close()}}} className={'room-app '+(active?'exploring exploring-'+active:'')+(busy?' is-travelling':'')+(readMode?' reading-mode':'')}>
+ return <div data-motion={motion?'full':'reduced'} data-view={phase} className={'room-app '+(active?'exploring exploring-'+active:'')+(busy?' is-travelling':'')+(readMode?' reading-mode':'')}>
   <a className="room-skip" href="#room-navigation">Saltar al menú de contenidos</a>
   <div className="ambient ambient-cyan"/><div className="ambient ambient-violet"/>
   <header className="room-header"><a className="room-brand" href="../" aria-label="Volver al portfolio de Hugo Cáceres">HC<span>✦</span></a><span className="header-divider"/><span className="room-header-caption">{activeStation?activeStation.object.toUpperCase()+' / '+activeStation.title.toUpperCase():'LA HABITACIÓN DE HUGO'}</span><a className="back-link" href="../"><span>↖</span> Portfolio clásico</a></header>

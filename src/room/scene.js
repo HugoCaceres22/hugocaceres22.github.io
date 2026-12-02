@@ -300,7 +300,7 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
  function startFlight(id){
   restoreSurface();
   const previous=activeId,fromFov=camera.fov;
-  activeId=id;showSurface(previous);controls.enabled=false;
+  activeId=id;showSurface(null);controls.enabled=false;
   const from=camera.position.clone(),lookFrom=controls.target.clone();
   const outgoing=from.clone().sub(lookFrom).normalize();
   const changing=Boolean(previous&&id&&previous!==id);
@@ -385,14 +385,11 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
    controls.target.copy(flight.lookFrom).lerp(pose.target,ease);camera.lookAt(controls.target);
    if(!reduced.matches)camera.rotateZ(Math.sin(t*Math.PI)*flight.bank);
    camera.fov=THREE.MathUtils.lerp(flight.fromFov,flight.endFov,ease)+(reduced.matches?0:Math.sin(t*Math.PI)*(flight.changing?7:4));camera.updateProjectionMatrix();
-   if(flight.previous&&t<(flight.id?.38:.9))showSurface(flight.previous);
-   else if(flight.id&&t>.78)showSurface(flight.id);
-   else showSurface(null);
    if(t===1){const id=flight.id;camera.fov=flight.endFov;camera.updateProjectionMatrix();flight=null;controls.enabled=!id;if(!id)controls.target.copy(center);showSurface(id,true);container.dataset.cameraState=id?'focused':'overview';onFocused?.(id)}
   }else if(!activeId){controls.update()}
   composer.render();
   if(!sharpSurface){cssRenderer.render(scene,camera);if(activeId&&!flight)sharpenSurface(activeId)}
-  for(const s of stationVectors){let el=labelEls.get(s.id);if(!el){el=container.querySelector(`[data-station="${s.id}"]`);if(el)labelEls.set(s.id,el)}if(!el)continue;projected.copy(s.v).project(camera);el.style.left=((projected.x+1)/2*container.clientWidth)+'px';el.style.top=((-projected.y+1)/2*container.clientHeight)+'px';el.style.visibility=activeId||Math.abs(projected.x)>1||Math.abs(projected.y)>1?'hidden':'visible'}
+  for(const s of stationVectors){let el=labelEls.get(s.id);if(!el){el=container.querySelector(`[data-station="${s.id}"]`);if(el)labelEls.set(s.id,el)}if(!el)continue;projected.copy(s.v).project(camera);el.style.left=((projected.x+1)/2*container.clientWidth)+'px';el.style.top=((-projected.y+1)/2*container.clientHeight)+'px';el.style.visibility=flight||activeId||Math.abs(projected.x)>1||Math.abs(projected.y)>1?'hidden':'visible'}
  }
  frameId=requestAnimationFrame(draw);onReady(surfaceElements);
  return {
