@@ -14,11 +14,30 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
  const reduced={get matches(){return !motionEnabled}};
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b16);
  const camera=new THREE.PerspectiveCamera(35,1,.1,100);
- const home=new THREE.Vector3(10,8.2,12.5), center=new THREE.Vector3(0,1.5,0);
+ const home=new THREE.Vector3(10,8.2,12.5), center=new THREE.Vector3(0,1.45,0);
+ const overviewDirection=home.clone().sub(center).normalize();
+ const overviewBounds=[
+  [-4.1,-.32,-3.3],[4.1,-.32,-3.3],[-4.1,-.32,3.3],[4.1,-.32,3.3],
+  [-4.1,4.27,-3.3],[4.1,4.27,-3.3],[-4.1,4.27,3.3]
+ ].map(point=>new THREE.Vector3(...point));
  function frameOverview(){
-  // Fill more of the desktop stage while retaining the full room on phones.
-  const distance=container.clientWidth>=1100?.84:container.clientWidth>=761?.92:1;
-  home.set(10,8.2,12.5).sub(center).multiplyScalar(distance).add(center);
+  const aspect=container.clientWidth/Math.max(1,container.clientHeight);
+  const framingCamera=new THREE.PerspectiveCamera(aspect<1?46:35,Math.max(.1,aspect),.1,100);
+  const projected=new THREE.Vector3();
+  let near=8,far=60;
+  for(let i=0;i<15;i++){
+   const distance=(near+far)/2;
+   framingCamera.position.copy(center).addScaledVector(overviewDirection,distance);
+   framingCamera.lookAt(center);
+   framingCamera.updateMatrixWorld();
+   const fits=overviewBounds.every(point=>{
+    projected.copy(point).project(framingCamera);
+    return Math.abs(projected.x)<.94&&Math.abs(projected.y)<.94;
+   });
+   if(fits)far=distance;
+   else near=distance;
+  }
+  home.copy(center).addScaledVector(overviewDirection,far);
  }
  frameOverview();
  camera.position.copy(home);
@@ -220,6 +239,41 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
  const phoneScreen=imagePlane(texture(200,360,(ctx,w,h)=>{ctx.fillStyle='#284b68';ctx.fillRect(0,0,w,h);ctx.fillStyle='#7fe5dd';ctx.font='bold 47px monospace';ctx.fillText('@',80,155);ctx.font='20px monospace';ctx.fillText('HABLEMOS',52,215)}),.18,.33,.79,1.76,-1.625,contact);phoneScreen.rotation.x=-.18;
  const phoneAnchor=new THREE.Vector3(.79,1.76,-1.65);contact.children.forEach(c=>c.position.sub(phoneAnchor));contact.position.copy(phoneAnchor);
  surface('contact',400,730,.00045,[0,0,.029],contact,[-.18,0,0]);
+ // An original cartoon sundew for the Tilth station, with a ceramic planter.
+ const tilthPlant=group('tilth');
+ tilthPlant.position.set(1.55,.05,2.1);
+ cylinder(.38,.28,.44,0x354c81,0,.22,0,tilthPlant);
+ cylinder(.41,.39,.1,0x637cb2,0,.45,0,tilthPlant);
+ cylinder(.34,.34,.026,0x47362b,0,.512,0,tilthPlant);
+ const stemPath=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0,.5,0),new THREE.Vector3(-.12,.84,0),
+  new THREE.Vector3(.08,1.22,0),new THREE.Vector3(.02,1.56,0)
+ ]);
+ const stem=new THREE.Mesh(new THREE.TubeGeometry(stemPath,14,.075,8,false),material(0x5da36b));
+ tilthPlant.add(stem);
+ function plantOval(parent,color,x,y,z,width,height,depth){
+  const part=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),material(color));
+  part.position.set(x,y,z);part.scale.set(width,height,depth);part.castShadow=true;
+  parent.add(part);
+  return part;
+ }
+ plantOval(tilthPlant,0x78b467,.26,.88,.015,.29,.085,.12).rotation.z=.42;
+ plantOval(tilthPlant,0x4c9d61,-.29,1.05,.02,.26,.075,.12).rotation.z=-.42;
+ const plantHead=new THREE.Group();
+ plantHead.position.set(.03,1.49,.03);
+ plantHead.rotation.y=.49;
+ tilthPlant.add(plantHead);
+ plantOval(plantHead,0x491b42,0,.035,.02,.39,.29,.23);
+ plantOval(plantHead,0xfe8554,0,.19,.04,.41,.19,.25).rotation.z=-.07;
+ plantOval(plantHead,0xd95175,0,-.11,.07,.37,.13,.24).rotation.z=.09;
+ for(const x of [-.22,-.1,.04,.17,.27]){
+  const tooth=new THREE.Mesh(new THREE.ConeGeometry(.035,.1,5),material(0xffe6a8));
+  tooth.position.set(x,.10,.245-Math.abs(x)*.25);
+  tooth.rotation.z=Math.PI;
+  plantHead.add(tooth);
+ }
+ plantOval(plantHead,0x374245,-.145,.27,.25,.036,.048,.024);
+ plantOval(plantHead,0x374245,.13,.27,.25,.036,.048,.024);
  // Under-desk cable runs and small floor lights.
  line([[-2.1,1.4,-2.1],[-2.1,.65,-2.4],[-1.2,.2,-2.6],[1.55,.2,-2.5],[1.55,1.4,-2.1]],0x454d6d,.018);
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -237,6 +291,7 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
    case 'about':target=new THREE.Vector3(1.62,2.9,-2.865);width=2.42;height=1.72;break;
    case 'cv':target=new THREE.Vector3(-1.25,2.5,-.7);width=2.48;height=3.51;break;
    case 'contact':target=new THREE.Vector3(.79,2.5,-.6);width=.99;height=1.81;break;
+   case 'tilth':target=new THREE.Vector3(1.55,1.12,2.1);width=1.4;height=2.15;break;
    default:return {position:home.clone(),target:center.clone()};
   }
   const distance=fitDistance(width,height);
@@ -252,7 +307,6 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
   const distance=from.distanceTo(focusPose(id).position);
   flight={id,previous,elapsed:0,frames:0,from,lookFrom,fromFov,
    propFrom:{magic:magicProgress,cv:cvProgress,phone:phoneProgress,books:educationBooks.map(b=>b.progress)},
-   fromOverview:overviewWeight,toOverview:id?0:1,
    endFov:id?35:(container.clientWidth/container.clientHeight<1?46:35),
    changing,pullback:changing?1.9:previous===id?.35:1.1,
    controlOut:from.clone().addScaledVector(outgoing,changing?1.7:.3).add(new THREE.Vector3(0,changing?.55:.25,0)),
@@ -280,14 +334,13 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
  renderer.domElement.addEventListener('pointermove',pointerMove);renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointerup',pointerUp);
  const lost=e=>{e.preventDefault();onError('La vista 3D se ha interrumpido. Puedes usar la vista de lectura.')};renderer.domElement.addEventListener('webglcontextlost',lost);
  const stationVectors=stations.map(s=>({id:s.id,v:new THREE.Vector3(...s.position)})),labelEls=new Map();
- let overviewWeight=1;
- function viewOffset(){const w=container.clientWidth,h=container.clientHeight,portrait=w<760;camera.setViewOffset(w,h,-w*(portrait?0:.14)*overviewWeight,h*(portrait?-.13:.035)*overviewWeight,w,h)}
- function resize(){restoreSurface();const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;frameOverview();renderer.setSize(w,h);composer.setSize(w,h);cssRenderer.setSize(w,h);camera.aspect=w/h;camera.fov=activeId?35:(w/h<1?46:35);viewOffset();camera.updateProjectionMatrix();if(!flight){const pose=focusPose(activeId);camera.position.copy(pose.position);camera.lookAt(pose.target);controls.target.copy(pose.target)}}
+ function resize(){restoreSurface();const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;frameOverview();renderer.setSize(w,h);composer.setSize(w,h);cssRenderer.setSize(w,h);camera.aspect=w/h;camera.fov=activeId?35:(w/h<1?46:35);camera.updateProjectionMatrix();if(!flight){const pose=focusPose(activeId);camera.position.copy(pose.position);camera.lookAt(pose.target);controls.target.copy(pose.target)}}
  const observer=new ResizeObserver(resize);observer.observe(container);resize();
  let last=0,elapsed=0;const projected=new THREE.Vector3();
  function draw(time){
   if(disposed)return;frameId=requestAnimationFrame(draw);if(document.hidden||time-last<(mobile?1000/30:1000/60))return;
   const dt=Math.min((time-last)/1000,.08);last=time;const now=clock.getElapsedTime();if(!paused&&!reduced.matches)elapsed+=dt;
+  plantHead.rotation.z=Math.sin(elapsed*1.65)*.11;
   if(flight){flight.elapsed+=dt;flight.frames++;if(Number.isInteger(flight.bookChange)&&flight.elapsed/flight.duration>=.5&&!flight.bookCommitted){commitBook(flight.bookChange);flight.bookCommitted=true}}
   const smooth=1-Math.exp(-dt*6.5);
   const travelPart=flight?Math.min(1,flight.elapsed/flight.duration):1;
@@ -331,7 +384,6 @@ export function createRoom(container,{onOpen,onReady,onError,onFocused,onBookCha
     .addScaledVector(pose.position,ease**3);
    controls.target.copy(flight.lookFrom).lerp(pose.target,ease);camera.lookAt(controls.target);
    if(!reduced.matches)camera.rotateZ(Math.sin(t*Math.PI)*flight.bank);
-   overviewWeight=THREE.MathUtils.lerp(flight.fromOverview,flight.toOverview,ease);viewOffset();
    camera.fov=THREE.MathUtils.lerp(flight.fromFov,flight.endFov,ease)+(reduced.matches?0:Math.sin(t*Math.PI)*(flight.changing?7:4));camera.updateProjectionMatrix();
    if(flight.previous&&t<(flight.id?.38:.9))showSurface(flight.previous);
    else if(flight.id&&t>.78)showSurface(flight.id);

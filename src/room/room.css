@@ -14,7 +14,7 @@
 
 .room-app[data-motion="full"] .magic-reader.is-turning .book-turn-leaf{animation:turn-leaf .75s ease-in-out!important}.room-app[data-motion="full"] .room-intro{transition:opacity .7s,transform .9s!important}.room-app[data-motion="full"] .world-surface{transition:opacity .45s!important}
 
-@media(min-width:761px){.reading-experience.read-projects{position:relative;overflow:hidden}.read-projects>.library-screen{position:absolute;left:50%;top:50%;width:1000px;height:560px;transform:translate(-50%,-50%) scale(var(--library-fit,1));transform-origin:center center}}
+@media(min-width:761px){.reading-experience.read-projects{position:relative;overflow:hidden}}
 
 /* Crisp, native-density content after the camera comes to rest. */
 .world-sharp{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}

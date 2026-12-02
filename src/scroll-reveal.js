@@ -2,9 +2,9 @@
 export function installScrollReveals(){
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const selectors=[
-  '.hero-top > span','.hero h1 > span','.room-entry-copy > *','.room-entry-visual',
+  '.room-entry-copy > *','.room-entry-visual',
   '.hero-description > *','.round-link','.hero-foot > *','.section-label',
-  'main h2','main h3','main h4','.about-copy > p','.section-heading > p',
+  'main h2','main h3:not(.project-intro h3)','main h4:not(.experience-copy h4)','.about-copy > p','.section-heading > p',
   '.project-top > span','.project-description','.tags','.project-link','.blueprint',
   '.story-step h4','.story-step p','.project-name','.evidence','.project-details p','.knowledge-heading > p','.area-number','.area > p','.area-tech',
   '.timeline article > span','.timeline article > p','.github-section > a',
@@ -23,7 +23,7 @@ export function installScrollReveals(){
   if(el.dataset.revealState!=='pending')return;
   observer.unobserve(el);
   const reduced=motion.matches;
-  const heading=el.matches('h2,h3,h4,.hero h1 > span');
+  const heading=el.matches('h2,h3,h4');
   const visual=el.matches('.blueprint,.room-entry-visual');
   const distance=reduced?12:heading?46:28;
   const from=visual&&!reduced?'translateY(28px) scale(.96)':`translateY(${distance}px)${heading&&!reduced?' rotate(.7deg)':''}`;

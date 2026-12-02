@@ -1,0 +1,127 @@
+.room-app .room-header {
+  height: 66px;
+}
+
+.room-app .station-nav {
+  margin: 12px 4.4% 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0;
+}
+
+.room-app .station-nav > button {
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px clamp(8px, 1vw, 16px);
+  gap: 8px;
+  color: #edf2fb;
+}
+
+.room-app .station-nav > button > span:not(.nav-icon):not(.nav-arrow) { white-space: normal; }
+.room-app .station-nav .nav-icon { color: #8db4c6; font-size: 19px; }
+.room-app .station-nav button:last-child .nav-icon { color: #b7efa8; }
+.room-app .station-nav small { display: block; color: #aab6cb; }
+.room-app .station-nav [aria-pressed="true"] { color: var(--cyan); }
+.room-app .experience-toolbar.toolbar-overview { display: none; }
+
+.room-app .room-main {
+  width: 100%;
+  height: calc(100svh - 150px);
+  min-height: 440px;
+  max-height: none;
+}
+.room-app.exploring .room-main { height: calc(100svh - 200px); }
+.room-app .room-stage { inset: 0; }
+.room-app .room-tools { top: 16px; right: 3%; }
+.room-app .hotspot { display: flex; padding: 4px; }
+.room-app .hotspot-number {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #101c30;
+  color: #eff8ff;
+  border: 1px solid #85b0c9;
+}
+.room-app .hotspot:hover .hotspot-number { background: #204860; }
+.room-app .hotspot[data-station="tilth"] .hotspot-number {
+  color: #122a21;
+  background: #bcefad;
+  border-color: #e9ffe4;
+}
+.room-app .hotspot:focus-visible,
+.room-app .station-nav button:focus-visible { outline: 2px solid #bcefad; outline-offset: 3px; }
+.room-app .hotspot[data-station="tilth"] .hotspot-label { left: auto; right: 44px; }
+.room-app .labels-hidden .hotspot { display: none; }
+
+.room-app .reading-stage { padding: 16px 5% 30px; align-items: flex-start; }
+.room-app .reading-experience { margin: 0 auto; max-width: 1120px; }
+.room-app .reading-experience.read-projects {
+  width: min(1120px, 100%);
+  height: auto;
+  max-height: none;
+}
+.room-app .reading-experience.read-projects .library-screen {
+  position: relative;
+  inset: auto;
+  height: auto;
+  width: 100%;
+  transform: none !important;
+}
+.read-projects .library-content { overflow: visible; }
+.read-projects .library-cover strong { white-space: normal; font-size: 15px; color: #eff5fd; }
+.read-projects .library-cover small { color: #acbdcf; }
+.read-projects .library-reading p { color: #c5d4e5; font-size: 16px; line-height: 1.65; }
+.read-projects .library-reading h3 { font-size: 15px; }
+.art-treker { background: #141615; }
+.art-treker .project-real-image { object-fit: contain; padding: 8px; }
+
+.room-app .read-tilth { width: min(700px, 100%); height: auto; margin: auto; }
+.tilth-card {
+  padding: clamp(26px, 6vw, 72px);
+  color: #eef6e6;
+  background: radial-gradient(ellipse at 98% 0%, #2c5b44, #102720 70%);
+  border: 1px solid #96bc8a77;
+  border-radius: 18px;
+}
+.tilth-card .tilth-team {
+  margin: 0 0 16px;
+  color: #c0efaf;
+  font-size: 13px;
+}
+.tilth-card h2 {
+  margin: 0;
+  font: 600 clamp(54px, 11vw, 125px)/.95 'Space Grotesk', sans-serif;
+  letter-spacing: -.08em;
+}
+.tilth-card h2 span { color: #ff9a61; }
+.tilth-card p { max-width: 35em; font-size: clamp(16px, 2vw, 20px); line-height: 1.55; }
+.tilth-card a {
+  display: inline-flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 18px;
+  margin-top: 12px;
+  background: #c0efaf;
+  color: #122a20;
+  border-radius: 100px;
+  font-weight: 700;
+}
+.tilth-card a:hover { background: #e7ffdb; }
+
+@media (max-width: 920px) {
+  .room-app .station-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .room-app .station-nav > button { min-height: 46px; }
+  .room-app .station-nav small { display: none; }
+  .room-app .room-main { height: calc(100svh - 178px); }
+  .room-app.exploring .room-main { height: calc(100svh - 230px); }
+}
+
+@media (max-width: 600px) {
+  .room-app .station-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .room-app .station-nav > button { justify-content: flex-start; }
+  .room-app .room-main { min-height: 360px; height: calc(100svh - 230px); }
+  .room-app.exploring .room-main { min-height: 420px; height: calc(100svh - 245px); }
+  .room-app .hotspot-number { width: 29px; height: 29px; }
+  .room-app .room-tools { top: auto; bottom: 5px; right: 5%; flex-direction: row; }
+  .room-app .reading-stage { padding-inline: 4%; }
+}

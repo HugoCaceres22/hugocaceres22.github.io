@@ -12,5 +12,13 @@ export const stations = [
  {id:'education',number:'03',title:'Formación',object:'La estantería',icon:'▤',position:[-3.5,2.7,-.3]},
  {id:'minecraft',number:'04',title:'Minecraft',object:'La mesa de encantamientos',icon:'◇',position:[2.65,1.25,.8]},
  {id:'cv',number:'05',title:'Mi currículum',object:'El documento',icon:'↧',position:[-1.65,1.58,-.99]},
- {id:'contact',number:'06',title:'Contacto',object:'El teléfono',icon:'↗',position:[.79,1.85,-1.65]}
+ {id:'contact',number:'06',title:'Contacto',object:'El teléfono',icon:'↗',position:[.79,1.85,-1.65]},
+ {id:'tilth',number:'07',title:'Tilth',object:'La planta carnívora',icon:'✿',position:[1.55,1.8,2.1]}
 ];
+
+export const tilth = {
+  name: 'Tilth',
+  team: 'Los Minions · II Reto Agrotech 2026',
+  description: 'Una aplicación web para consultar en tiempo real los sensores de suelo, clima y luz de una parcela. Ayuda a decidir cuándo regar o esperar y avisa si las lecturas se salen de rango.',
+  url: 'https://tilth.es/',
+};
