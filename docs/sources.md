@@ -42,3 +42,9 @@ Selección explícita de Hugo: biblioteca de proyectos en el monitor; libro mág
 `public/cv-preview.webp` es una renderización de la primera y única página del PDF original. `public/hugo-portrait.png` conserva la imagen incrustada en ese PDF, extraída sin generar una fotografía nueva. Las portadas de los proyectos son ilustraciones en CSS; no se presentan como capturas de sus aplicaciones.
 
 Las experiencias usan superficies CSS3D dentro de los modelos de Three.js y recorridos de cámara. La vista de lectura reutiliza los mismos contenidos para facilitar su consulta en pantallas pequeñas.
+
+## Rediseño de proyectos — 2 de diciembre de 2026
+
+DNS dinámico se sustituye por Descansa Treker en la portada y en la habitación 3D por petición del usuario. Fuente: README y árbol de archivos públicos de HugoCaceres22/descansa-treker (rama main). APK 0.2.4 publicada, Android 9+, Java, accesibilidad, audio por sesión y temporizador. Se indica la activación ADB necesaria para la detección avanzada de audio y los límites de compatibilidad. La demo web es conceptual, sin audio ni modificación de la pantalla real. El logo procede de app/res/drawable/dog_logo.png, disponible en el proyecto local del mismo usuario.
+
+Las arquitecturas de Ansible y BitLocker son conceptuales. Sus ejemplos enlazan al README original. No se inventan capturas ni resultados. No se añade SOC sin documentación disponible.

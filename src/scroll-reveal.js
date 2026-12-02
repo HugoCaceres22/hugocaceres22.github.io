@@ -1,12 +1,12 @@
 // Reveal individual pieces of content once per page visit, never on scroll-back.
 export function installScrollReveals(){
- if(!('IntersectionObserver' in window))return;
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const selectors=[
   '.hero-top > span','.hero h1 > span','.room-entry-copy > *','.room-entry-visual',
   '.hero-description > *','.round-link','.hero-foot > *','.section-label',
   'main h2','main h3','main h4','.about-copy > p','.section-heading > p',
   '.project-top > span','.project-description','.tags','.project-link','.blueprint',
-  '.project-details p','.knowledge-heading > p','.area-number','.area > p','.area-tech',
+  '.story-step h4','.story-step p','.project-name','.evidence','.project-details p','.knowledge-heading > p','.area-number','.area > p','.area-tech',
   '.timeline article > span','.timeline article > p','.github-section > a',
   '.github-section > p','.contact-row > p','.contact-row > div','.contact-email','footer > *'
  ];
@@ -42,7 +42,10 @@ export function installScrollReveals(){
  for(const el of elements){el.classList.add('scroll-reveal');el.dataset.revealState='pending';observer.observe(el)}
  function onFocus(event){const el=event.target.closest?.('.scroll-reveal');if(el)finish(el)}
  document.addEventListener('focusin',onFocus);
+ function onMotionChange(){if(motion.matches)elements.forEach(finish)}
+ motion.addEventListener('change',onMotionChange);
  return()=>{
+  motion.removeEventListener('change',onMotionChange);
   observer.disconnect();document.removeEventListener('focusin',onFocus);
   for(const el of elements){el.dataset.revealState='shown';animations.get(el)?.cancel();el.classList.remove('scroll-reveal')}
   animations.clear();
